@@ -47,7 +47,7 @@ This matches the combinatorial 2-approximation from Chapter 1 but via LP duality
 
 \subsection{Integrality Gap}
 
-The integrality gap of the Set Cover LP is $H_n$ (tight example from Chapter 2). So no rounding-based algorithm can beat $H_n$.
+The Set Cover LP has an integrality gap of order $H_n = \Theta(\log n)$, with standard constructions approaching the harmonic bound. Thus no rounding method based on this relaxation can beat that gap in general.
 
 \section{Python Implementation}
 
@@ -150,4 +150,3 @@ Show that the integrality gap of the Set Cover LP is $H_n$.
 \begin{exercise}
 Prove that the LP rounding for Vertex Cover gives a 2-approximation.
 \end{exercise}
-

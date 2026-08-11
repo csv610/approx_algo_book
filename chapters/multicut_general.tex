@@ -23,7 +23,7 @@ The problem is NP-hard in general graphs. It admits an $O(\log k)$ approximation
 where $P_i$ is the set of edges on any path from $s_i$ to $t_i$.
 
 \section{Algorithm and Python Implementation}
-The algorithm solves the LP, then uses region growing: for each pair $(s_i, t_i)$, grow a ball from $s_i$ using Dijkstra with edge weights $c_e / x_e^*$. When $t_i$ is reached, cut all boundary edges of the ball.
+The algorithm solves the LP, then illustrates region growing: for each pair $(s_i, t_i)$, grow a ball from $s_i$ using Dijkstra with edge weights $c_e / x_e^*$. When $t_i$ is reached, cut the boundary of the current ball. This listing is an educational heuristic; a certified region-growing algorithm must choose a radius using the averaging argument from the full proof.
 
 \begin{lstlisting}[style=python, caption=Multicut in General Graphs — Region Growing]
 import heapq
@@ -104,7 +104,7 @@ def solve_multicut_lp(n, edges, costs, pairs):
     return x, dual_obj
 
 def multicut_region_growing(n, edges, costs, pairs):
-    """O(log k) approximation for Multicut via LP + region growing."""
+    """Educational LP-plus-region-growing heuristic for Multicut."""
     x, _ = solve_multicut_lp(n, edges, costs, pairs)
     adj = {v: [] for v in range(n)}
     for u, v in edges:
@@ -139,8 +139,8 @@ def multicut_region_growing(n, edges, costs, pairs):
     return cut_edges, total
 \end{lstlisting}
 
-\section{Analysis: $O(\log k)$ Approximation}
-Each ball has boundary cost at most $O(\log k)$ times the LP cost contribution for that pair. Summing over all pairs gives the $O(\log k)$ approximation ratio. The key lemma is that for any ball $B$ with boundary $\delta(B)$, the cost $\sum_{e \in \delta(B)} c_e \le O(\log k) \cdot \sum_{e \in \delta(B)} x_e^*$.
+\section{\texorpdfstring{Analysis: $O(\log k)$ Approximation}{Analysis: O(log k) Approximation}}
+The full proof integrates boundary cost over a carefully selected interval of radii and chooses a radius with low boundary density. The single radius used by the listing is not enough to invoke that lemma, so the code should be treated as a heuristic rather than a certified $O(\log k)$ approximation.
 
 \section{Applications}
 \begin{itemize}
@@ -156,4 +156,3 @@ Show that the LP relaxation for Multicut has an integrality gap of $\Omega(\log 
 \begin{exercise}
 Implement a greedy alternative: repeatedly find the cheapest edge whose removal disconnects at least one pair that is still connected.
 \end{exercise}
-

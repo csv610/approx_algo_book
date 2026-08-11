@@ -8,7 +8,7 @@
 \section{Intuition: Anchoring with a True Variable}
 
 \begin{intuitionbox}
-\textbf{Peeling and Layering Intuition:} Max 2-SAT generalizes Max-SAT by restricting every clause to contain at most 2 literals. While Goemans-Williamson achieves a $0.878$ ratio for Max-Cut, we can apply Semidefinite Programming (SDP) to Max 2-SAT by introducing a special \emph{anchor vector} $v_0$ representing the value True. For each variable $x_i$, we associate a unit vector $v_i$. Literals $x_i$ and $\neg x_i$ are represented by $v_i$ and $-v_i$. Under randomized rounding, we partition based on whether a vector $v_i$ falls on the same side of a random hyperplane as the anchor vector $v_0$. This yields a guaranteed $0.878$ approximation, which can be further improved to $0.940$ using LLZ rounding.
+\textbf{Peeling and Layering Intuition:} Max 2-SAT generalizes Max-SAT by restricting every clause to contain at most 2 literals. The SDP relaxation uses an anchor vector and randomized hyperplane rounding. The listing below is a low-dimensional gradient optimizer used for intuition; it does not solve the SDP to optimality, so the formal approximation guarantee does not automatically apply to its output.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -17,7 +17,7 @@ Given $n$ boolean variables $x_1, \dots, x_n$ and $m$ clauses $C_1, \dots, C_m$,
 The problem is NP-hard. We seek a randomized $0.878$-approximation using SDP.
 
 \section{Algorithm and Python Implementation}
-We solve the Max 2-SAT SDP relaxation by optimizing vectors $v_0, v_1, \dots, v_n$ on the unit sphere and rounding using sign matching against $v_0$.
+We describe the Max 2-SAT SDP relaxation and its rounding theory. The listing uses a low-dimensional gradient optimizer as an educational prototype; it does not solve the SDP to optimality, so the formal approximation guarantee does not automatically apply to its output.
 
 \begin{lstlisting}[style=python, caption=SDP Max 2-SAT Algorithm]
 import math
@@ -74,7 +74,7 @@ The SDP relaxation is:
 \text{Maximize} \quad \sum_{C_j = l_1 \lor l_2} w_j \text{val}(C_j) \quad \text{s.t.} \quad v_i \cdot v_i = 1 \; (\forall i \in \{0, \dots, n\})
 \]
 Under randomized rounding, we choose a random unit vector $r \in \mathbb{R}^{n+1}$. Variable $x_i$ is set to True if $\text{sign}(v_i \cdot r) = \text{sign}(v_0 \cdot r)$, and False otherwise.
-Goemans and Williamson~\cite{goemans-williamson94} proved that the probability that clause $l_1 \lor l_2$ is satisfied is at least $0.878$ times its relaxed SDP value.
+For an optimally solved relaxation, Goemans-Williamson-style rounding gives the stated constant-factor guarantee; the gradient prototype below is not a substitute for an SDP solver.
 Lewin, Livnat, and Zwick~\cite{lewin-livnat-zwick02} improved this by using a non-linear rotation function on the angles before hyperplane rounding, achieving a $0.940$-approximation.
 
 \section{Applications}
@@ -104,4 +104,3 @@ Show that if we assign $x_i$ to True with probability $(1 + v_i \cdot v_0)/2$, t
 \begin{exercise}
 Construct a Max 2-SAT instance with 3 variables and 6 clauses where the optimal assignment satisfies 5 clauses, and trace the vector updates.
 \end{exercise}
-

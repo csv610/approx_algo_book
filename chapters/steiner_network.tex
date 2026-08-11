@@ -107,7 +107,7 @@ def solve_sndp_lp_phase(n, edges, costs, r, fixed_edges):
 
 
 def jain_iterative_rounding(n, edges, costs, r):
-    """Jain's iterative rounding: round an edge x_e >= 1/2 per LP phase."""
+    """Educational Jain iterative-rounding prototype."""
     fixed_edges = set()
 
     def requirements_met():
@@ -126,7 +126,11 @@ def jain_iterative_rounding(n, edges, costs, r):
         x = solve_sndp_lp_phase(n, edges, costs, r, fixed_edges)
 
         active = [i for i in range(len(edges)) if i not in fixed_edges]
+        if not active:
+            raise ValueError("LP phase did not produce a feasible rounded edge")
         best_idx = max(active, key=lambda i: x[i])
+        if x[best_idx] < 0.5 - 1e-9:
+            raise ValueError("LP solver did not expose an edge with x_e >= 1/2")
         fixed_edges.add(best_idx)
 
     return [edges[i] for i in fixed_edges]
@@ -173,4 +177,3 @@ Prove that if all connectivity requirements $r_{uv}$ are at most 1, the Steiner 
 \begin{exercise}
 Construct a basic feasible solution for a triangle graph with connectivity requirements 1, and show that at least one edge has $x_e \ge 1/2$.
 \end{exercise}
-

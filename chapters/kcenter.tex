@@ -8,9 +8,9 @@
 \section{Intuition: Parametric Pruning}
 
 \begin{intuitionbox}
-\textbf{The Idea:} We don't know the optimal radius $r^*$, but we can guess it. For a guess $r$, build graph $G_r$ with edges of length $\leq r$. Can we cover all vertices with $k$ centers of radius $r$? This means finding a dominating set of size $k$ in $G_r$. Checking this is NP-hard, but we can approximate: find a maximal independent set in $G_r^2$ (square graph). If its size $\leq k$, its neighborhoods in $G_r$ cover everything.
+\textbf{The Idea:} We don't know the optimal radius $r^*$, but we can guess it. For a guess $r$, build graph $G_r$ with edges of length $\leq r$. A maximal independent set in the square graph $G_r^2$ has pairwise distance greater than $2r$ and is maximal with that property. If its size is at most $k$, every vertex is within two hops in $G_r$ of a selected center, hence within metric distance $2r$.
 
-\textbf{Why Square Graph?} If $M$ is an MIS in $G^2$, then every vertex is within distance 2 of $M$ in $G$. In metric spaces, distance 2 means radius $\leq 2r$ in the original metric. So we get a 2-approximation.
+\textbf{Why Square Graph?} If $M$ is an MIS in $G_r^2$, then every vertex is within two graph hops of $M$. Each hop has metric length at most $r$, so the metric covering radius is at most $2r$. At $r=r^*$, no independent set in $G_r^2$ can contain more than $k$ vertices, because two points assigned to the same optimal cluster have distance at most $2r^*$.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -31,7 +31,7 @@ This is the \emph{warehouse location} problem: minimize worst-case delivery dist
     \item Sort distinct edge weights; for each threshold $r$, build $G_r$ (edges $\leq r$)
     \item For each $G_r$, compute $G_r^2$ (square: edges for distance $\leq 2$)
     \item Find maximal independent set $M$ in $G_r^2$
-    \item If $|M| \leq k$ and $M$'s neighborhoods in $G_r$ cover all vertices, output neighborhoods as centers with radius $2r$
+    \item If $|M| \leq k$, output $M$ (adding arbitrary centers if exactly $k$ centers are required); every vertex is within metric distance $2r$ of $M$
 \end{enumerate}
 \end{algorithmdef}
 
@@ -39,7 +39,7 @@ This is the \emph{warehouse location} problem: minimize worst-case delivery dist
 This algorithm achieves a factor-2 approximation for Metric $k$-Center.
 \end{theorem}
 
-\subsection{Weighted $k$-Center}
+\subsection{\texorpdfstring{Weighted $k$-Center}{Weighted k-Center}}
 
 Vertices have weights; total weight of centers $\leq W$. Same parametric pruning with weight-aware selection gives factor-3 approximation.
 
@@ -115,9 +115,9 @@ def kcenter_parametric_pruning(graph, k):
             if len(centers) < k:
                 remaining = set(graph) - centers
                 centers.update(list(remaining)[:k - len(centers)])
-            return centers, t
+            return centers, 2 * t
 
-    return set(graph), max(thresholds)
+    return set(graph), 0.0
 \end{lstlisting}
 
 \section{Applications}
@@ -146,4 +146,3 @@ Show that without triangle inequality, $k$-center has no $\alpha(n)$-approximati
 \begin{exercise}
 Modify Algorithm 5.3 to use minimal dominating set instead of MIS in $G_i^2$.
 \end{exercise}
-

@@ -16,7 +16,7 @@ Given an undirected graph $G = (V, E)$ with non-negative vertex weights $w: V \t
 The decision version of FVS is one of Karp's 21 NP-complete problems~\cite{karp72}. It has applications in database deadlock resolution, circuit design, and Bayesian network inference (loop cutsets).
 
 \section{Algorithm and Python Implementation}
-The 2-approximation algorithm uses the local-ratio technique. It first simplifies the graph by removing vertices of degree $\le 1$ and contracting vertices of degree 2. It then scales weights based on the cyclomatic weight $\delta_H(v) = \text{cyc}(H) - \text{cyc}(H \setminus \{v\})$, where $\text{cyc}(H) = |E(H)| - |V(H)| + \text{cc}(H)$ is the cyclomatic number of graph $H$.
+The chapter presents a local-ratio-inspired heuristic. It first simplifies the graph by removing vertices of degree $\le 1$ and contracting vertices of degree 2. It then scales weights based on the cyclomatic quantity $\delta_H(v) = \text{cyc}(H) - \text{cyc}(H \setminus \{v\})$, where $\text{cyc}(H) = |E(H)| - |V(H)| + \text{cc}(H)$ is the cyclomatic number of graph $H$. The listing is not a certified implementation of a general weighted-FVS 2-approximation.
 
 \begin{lstlisting}[style=python, caption=Local Ratio Algorithm for Feedback Vertex Set]
 def connected_components_count(graph):
@@ -171,7 +171,7 @@ Since a minimal feedback vertex set $F$ leaves a forest $T = G[V \setminus F]$, 
 \[
 \sum_{v \in F} \delta_G(v) \le 2 \cdot \text{OPT}_{IP}
 \]
-By the Local Ratio Theorem, decomposing the weights $w(v)$ into $w'(v) + \epsilon \cdot \delta_G(v)$ guarantees that the final minimal FVS satisfies $w(F) \le 2 \cdot \text{OPT}$.
+The displayed observations motivate a local-ratio analysis, but they do not establish the required decomposition and charging lemma for the listing. The implementation should therefore be treated as an experiment unless a complete weighted-FVS proof is supplied.
 
 \section{Applications}
 \begin{itemize}
@@ -195,4 +195,3 @@ Prove that for any tree $T$, the Feedback Vertex Set is empty.
 \begin{exercise}
 Prove that for any graph $G$, the average degree of a forest $T \subset G$ is less than 2.
 \end{exercise}
-

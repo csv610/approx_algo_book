@@ -19,6 +19,7 @@
 \usepackage{float}
 \usepackage{wrapfig}
 \usepackage{epigraph}
+\setlength{\emergencystretch}{3em}
 
 % ===== Colors =====
 \definecolor{darkblue}{rgb}{0.0, 0.2, 0.6}
@@ -76,6 +77,13 @@
     captionpos=b
 }
 
+% Give code-listing anchors their own namespace; otherwise hyperref can
+% collide with table anchors when both are captioned in the same chapter.
+\makeatletter
+\providecommand{\theHlstlisting}{}
+\renewcommand{\theHlstlisting}{lst.\thechapter.\arabic{lstlisting}}
+\makeatother
+
 % ===== Theorems =====
 \newtheorem{theorem}{Theorem}[chapter]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -124,9 +132,9 @@
 \pagestyle{fancy}
 \fancyhf{}
 \setlength{\headheight}{14pt}
-\fancyhead[LE,RO]{\thepage}
-\fancyhead[RE]{\leftmark}
-\fancyhead[LO]{\rightmark}
+% The book is one-sided, so use one-sided header selectors.
+\fancyhead[R]{\thepage}
+\fancyhead[L]{\leftmark}
 \renewcommand{\headrulewidth}{0.4pt}
 
 \begin{document}
@@ -156,6 +164,8 @@
 \vspace{1em}
 
 This book is a computational companion to Vijay Vazirani's seminal text \textit{Approximation Algorithms} (Springer, 2001). Vazirani's book provides the mathematical foundations — theorems, proofs, and algorithmic frameworks. This companion provides \textbf{runnable Python implementations} of the core algorithms, along with intuitive explanations that precede the formalism.
+
+\noindent Several advanced chapters include educational prototypes rather than complete implementations of the named research algorithms. Such listings are explicitly labelled, and their accompanying theorem statements apply only when the full algorithm and its hypotheses are present. Readers should not infer an approximation guarantee from a prototype disclaimer alone.
 
 \vspace{1em}
 

@@ -7,7 +7,7 @@
 \section{Intuition: Load Balancing and Dual Approximation}
 
 \begin{intuitionbox}
-\textbf{Peeling and Layering Intuition:} The goal of Minimum Makespan Scheduling is to allocate $n$ jobs on $m$ identical machines to minimize the maximum machine completion time (makespan). A simple online greedy rule (Graham's List Scheduling~\cite{graham66}) achieves a 2-approximation by assigning each job to the least loaded machine. Sort-based greedy (LPT rule) improves this to a 4/3-approximation by scheduling larger jobs first. For a PTAS, we use Hochbaum and Shmoys dual approximation~\cite{hochbaum-shmoys87}: we guess the makespan $T$, round large job sizes down to reduce the distinct sizes to a constant, pack them using DP, and then place small jobs greedily. Binary searching $T$ yields a $(1+\epsilon)$ schedule.
+\textbf{Peeling and Layering Intuition:} The goal of Minimum Makespan Scheduling is to allocate $n$ jobs on $m$ identical machines to minimize the maximum machine completion time. List Scheduling and LPT have the stated classical guarantees. The code presents a PTAS-style rounded decision procedure for education; the full Hochbaum-Shmoys proof requires additional feasibility and rounding details that are not established by this short implementation.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -16,9 +16,9 @@ Given $n$ jobs with processing times $p_1, \dots, p_n \ge 0$ and $m$ identical p
 The problem is NP-hard. It admits a Polynomial-Time Approximation Scheme (PTAS), which finds a schedule of makespan at most $(1 + \epsilon)\text{OPT}$ in time polynomial in $n$ for any fixed $\epsilon > 0$.
 
 \section{Algorithm and Python Implementation}
-We implement Graham's List Scheduling, the LPT heuristic, and the Hochbaum-Shmoys PTAS using dual approximation via bin packing.
+We implement Graham's List Scheduling, the LPT heuristic, and a PTAS-style rounded packing prototype. The prototype should not be treated as a formally verified Hochbaum-Shmoys implementation.
 
-\begin{lstlisting}[style=python, caption=Hochbaum-Shmoys PTAS for Minimum Makespan]
+\begin{lstlisting}[style=python, caption=PTAS-style Rounded Prototype for Minimum Makespan]
 import math
 
 
@@ -100,7 +100,7 @@ def check_schedule(jobs, m, T, eps):
 
 
 def makespan_ptas(jobs, m, eps=0.25):
-    """Hochbaum-Shmoys PTAS for minimum makespan scheduling."""
+    """PTAS-style rounded prototype for minimum makespan scheduling."""
     lb = max(max(jobs), sum(jobs) / m)
     ub = max(max(jobs), 2 * sum(jobs) / m)
 
@@ -119,14 +119,14 @@ def makespan_ptas(jobs, m, eps=0.25):
     return best_schedule
 \end{lstlisting}
 
-\section{Analysis: LPT and Hochbaum-Shmoys PTAS}
+\section{Analysis: LPT and the PTAS-Style Prototype}
 Graham's List Scheduling achieves an approximation factor of $2 - 1/m$. The LPT heuristic achieves a factor of $4/3 - 1/(3m)$ by sorting jobs.
 
-The PTAS uses dual approximation: instead of minimizing makespan directly, it solves the dual decision problem: ``Can we schedule all jobs within makespan $T$?''
+The full PTAS uses dual approximation: instead of minimizing makespan directly, it solves the dual decision problem: ``Can we schedule all jobs within makespan $T$?'' The prototype below illustrates the rounding idea but does not implement the full decision procedure or its proof.
 1.  Jobs of size $\le \epsilon T$ are ``small'' and can be placed greedily.
 2.  Jobs of size $> \epsilon T$ are ``large.'' We round each large job down to the nearest multiple of $\epsilon^2 T$. This yields at most $1/\epsilon^2$ distinct large sizes.
 3.  We test if the rounded large jobs can be packed into $m$ bins of capacity $T$ using dynamic programming.
-If they can, the rounding error adds at most $(1/\epsilon) \times \epsilon^2 T = \epsilon T$ to the load of any machine, giving a makespan $\le (1+\epsilon)T$ for the original large jobs. Placing small jobs keeps the makespan $\le (1+\epsilon)T$ or proves $T < \text{OPT}$. Binary searching $T$ in $[LB, UB]$ yields the $(1+\epsilon)$ PTAS.
+For the full PTAS, the rounding error and the placement of small jobs are controlled by a separate feasibility argument. The prototype rounds jobs down, restores original sizes, places small jobs greedily, and performs a fixed number of binary-search iterations; those operations do not by themselves prove a $(1+\epsilon)$ guarantee. The implementation should therefore be described as a rounded scheduling prototype.
 
 \section{Applications}
 \begin{itemize}
@@ -137,8 +137,8 @@ If they can, the rounding error adds at most $(1/\epsilon) \times \epsilon^2 T =
 
 \subsection*{Real Example: Multicore CPU Load Balancing}
 \textbf{Scenario:} An OS scheduler has $n=50$ computational tasks with known durations (e.g. 5ms, 12ms, 30ms) to run on a quad-core CPU ($m=4$). Goal: distribute tasks to minimize total execution time.
-\textbf{Model:} Minimum Makespan Scheduling. Tasks are jobs, CPU cores are identical machines. FFD/LPT or PTAS provides the optimal scheduling.
-\textbf{Why PTAS matters:} Maximizing CPU utilization is key to overall system performance. A PTAS guarantees that the multicore scheduling is within $\epsilon$ of the theoretical minimum latency possible, which avoids core idling and maximizes throughput.
+\textbf{Model:} Minimum Makespan Scheduling. Tasks are jobs, CPU cores are identical machines. LPT is a simple guaranteed heuristic; a formally verified PTAS requires the full decision-procedure analysis.
+\textbf{Why the PTAS theory matters:} A true PTAS can approach the theoretical minimum latency for fixed $\epsilon$, while the prototype here is intended for experimentation.
 
 \section{Tight Example: LPT Heuristic}
 A tight example for LPT on 2 machines consists of 5 jobs of sizes $3, 3, 2, 2, 2$. LPT sorts them and schedules the two 3s on separate machines, then places the 2s, yielding a schedule of loads $3+2+2 = 7$ and $3+2 = 5$. The makespan is 7. The optimal schedule pairs a 3 and a 2 on each machine, and places the remaining 2 on one of them, achieving loads $3+2 = 5$ and $3+2+2 = 7$? No, optimal is loads $3+3 = 6$ and $2+2+2 = 6$, makespan 6. The ratio is $7/6 \approx 1.167$, which matches $4/3 - 1/(3m) = 4/3 - 1/6 = 7/6$.
@@ -150,4 +150,3 @@ Prove that Graham's List Scheduling achieves an approximation factor of exactly 
 \begin{exercise}
 Construct a tight example for LPT scheduling on $m=3$ machines showing the ratio is $4/3 - 1/(3m) = 11/9$.
 \end{exercise}
-

@@ -80,7 +80,7 @@ def get_path_edges(u, v, parent):
 
 
 def multicut_in_trees(n, edges, costs, pairs):
-    """Primal-dual 2-approximation for Multicut in Trees."""
+    """Educational primal-dual heuristic for Multicut in Trees."""
     parent, depth = get_tree_properties(n, edges)
     pair_lcas = [(depth[get_lca(u, v, parent, depth)], i) for i, (u, v) in enumerate(pairs)]
     pair_lcas.sort(key=lambda x: x[0], reverse=True)
@@ -140,7 +140,7 @@ Since we sorted pairs by LCA depth and chose the highest tight edge on the path 
 \[
 \sum_{e \in C} c_e \le 2 \sum_{i=1}^k y_i \le 2 \cdot \text{OPT}_{LP} \le 2 \cdot \text{OPT}
 \]
-which proves that the approximation ratio is exactly 2.
+which proves an approximation ratio of at most 2. Exactness would additionally require a matching lower-bound family.
 
 \section{Applications}
 \begin{itemize}
@@ -171,4 +171,3 @@ Prove that the multicut problem on a path graph is exactly equivalent to the int
 \begin{exercise}
 Prove that if the tree is a star graph (a center node connected to $n$ leaf nodes), the Multicut in Trees problem is equivalent to the Vertex Cover problem.
 \end{exercise}
-

@@ -7,7 +7,7 @@
 \section{Intuition: Fitting and Grouping}
 
 \begin{intuitionbox}
-\textbf{Peeling and Layering Intuition:} The goal of Bin Packing is to pack a set of items of various sizes into the minimum number of unit-capacity bins. Online algorithms like Next-Fit (which keeps only one open bin) and First-Fit (which places an item in the first bin that can hold it) achieve constant factor approximations (2 and 1.7, respectively). To do better offline, we can construct an Asymptotic PTAS (APTAS) using linear grouping. By separating out small items ($<\epsilon$) and grouping the remaining large items into $1/\epsilon^2$ groups, we can round item sizes up to the maximum in their group. This reduces the problem to a constant number of distinct sizes, which can be solved exactly using dynamic programming.
+\textbf{Fitting and Grouping Intuition:} The goal of Bin Packing is to pack a set of items of various sizes into the minimum number of unit-capacity bins. Online algorithms like Next-Fit and First-Fit achieve constant-factor bounds. Linear grouping is the basis of an Asymptotic PTAS, but the listing below is only a prototype: the complete scheme needs careful handling of the discarded group, rounded instances, and small-item placement.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -16,7 +16,7 @@ Given a list of $n$ items with sizes $s_1, \dots, s_n \in (0, 1]$, the \emph{Bin
 The problem is NP-hard. It is also NP-hard to approximate within a factor of $3/2 - \epsilon$ for any $\epsilon > 0$ in the absolute sense (due to a partition reduction). However, it admits an \emph{Asymptotic PTAS} (APTAS) which packs items into at most $(1 + \epsilon)\text{OPT} + O(1/\epsilon^2)$ bins.
 
 \section{Algorithm and Python Implementation}
-We implement standard online algorithms (Next-Fit, First-Fit) and the offline First-Fit Decreasing heuristic. We also implement the Asymptotic PTAS (APTAS) using linear grouping, which rounds large item sizes and solves the rounded instance exactly using dynamic programming.
+We implement standard online algorithms (Next-Fit, First-Fit) and the offline First-Fit Decreasing heuristic. We also include a linear-grouping prototype that rounds large item sizes and solves the rounded instance using dynamic programming; it should not be treated as a certified APTAS implementation.
 
 \begin{lstlisting}[style=python, caption=Asymptotic PTAS for Bin Packing]
 import math
@@ -80,7 +80,7 @@ def pack_large_dp(counts, configs, sizes):
 
 
 def bin_packing_aptas(items, eps=0.3, capacity=1.0):
-    """APTAS for Bin Packing via linear grouping."""
+    """Educational linear-grouping prototype; no certified APTAS guarantee."""
     large_items = [x for x in items if x >= eps]
     small_items = [x for x in items if x < eps]
     
@@ -133,7 +133,7 @@ def bin_packing_aptas(items, eps=0.3, capacity=1.0):
 \section{Analysis: Linear Grouping and APTAS}
 For Next-Fit, we can prove that the number of bins $A(I) \le 2 \cdot \text{OPT}(I) + 1$, because the sum of items in any two consecutive bins must exceed 1.
 
-The Asymptotic PTAS (APTAS) works by:
+The full Asymptotic PTAS (APTAS) works by:
 1.  Ignoring small items of size $< \epsilon$.
 2.  Grouping the remaining $n'$ large items into $k = 1/\epsilon^2$ groups, each of size $q = \lfloor n'\epsilon^2 \rfloor$.
 3.  Rounding up the size of each item in Group $i$ to the maximum in that group.
@@ -141,7 +141,7 @@ Let $I'$ be the rounded instance. Because we rounded up, any packing for $I'$ is
 \[
 \text{OPT}(I') \le \text{OPT}(I) + q \le (1 + \epsilon)\text{OPT}(I)
 \]
-Packing the discarded group adds at most $q \le 1/\epsilon^2$ bins. Finally, packing the small items using First-Fit either opens no new bins (keeping the size within $(1+\epsilon)\text{OPT} + O(1/\epsilon^2)$) or, if it does, all bins except the last are packed to at least $1-\epsilon$ density, yielding an overall $(1+\epsilon)\text{OPT} + 1$ guarantee.
+The prototype does not discard the first group exactly as in this analysis and places small items greedily after the rounded packing. Therefore the displayed code does not establish the APTAS bound; the bound applies only to the complete linear-grouping scheme with its full mapping and packing argument.
 
 \section{Applications}
 \begin{itemize}
@@ -172,4 +172,3 @@ Prove that the number of bins used by Next-Fit is at most $2 \cdot \text{OPT} + 
 \begin{exercise}
 Prove that if all item sizes are strictly greater than $1/3$, then the First-Fit Decreasing algorithm finds an optimal packing.
 \end{exercise}
-

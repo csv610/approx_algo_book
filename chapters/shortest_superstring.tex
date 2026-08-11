@@ -37,7 +37,11 @@ def preprocess_substrings(strings):
 
 
 def find_minimum_cycle_cover(cost_matrix):
-    """Min-weight cycle cover via backtracking (small n)."""
+    """Educational factorial-time search for a cycle-cover permutation.
+
+    This is not the polynomial-time assignment algorithm used in the
+    theoretical cycle-cover approximation.
+    """
     n = len(cost_matrix)
     best = (float('inf'), [])
 
@@ -106,8 +110,8 @@ def greedy_superstring(strings):
     return T[0] if T else ""
 
 
-def shortest_superstring_3approx(strings):
-    """3-approx algorithm for Shortest Superstring (Modified Greedy)."""
+def shortest_superstring_cycle_cover_heuristic(strings):
+    """Heuristic cycle-cover pipeline; no approximation guarantee."""
     cleaned = preprocess_substrings(strings)
     if not cleaned: return ""
     if len(cleaned) == 1: return cleaned[0]
@@ -131,7 +135,7 @@ A cycle cover of the overlap graph is a set of vertex-disjoint cycles covering a
 \[
 \sum_{c_k} |s'_{c_k}| \le \text{OPT} + \text{wt}(C) \le 2 \cdot \text{OPT}
 \]
-The 4-approximation simply concatenates these representative strings (giving at most $2 \cdot 2 \cdot \text{OPT} = 4 \cdot \text{OPT}$). The 3-approximation (Modified Greedy) runs a greedy merge on these representatives, which limits the overlap loss and achieves a factor of 3.
+The theoretical 4-approximation and 3-approximation require a polynomial-time minimum cycle cover and additional structural arguments. The listing above uses factorial-time backtracking for small instances and is therefore only an educational heuristic; its output has no stated approximation guarantee. In particular, a theoretical implementation must handle self-loops and assignment constraints explicitly rather than treating an arbitrary permutation search as a polynomial-time cycle-cover solver.
 
 \section{Applications}
 \begin{itemize}
@@ -141,11 +145,11 @@ The 4-approximation simply concatenates these representative strings (giving at 
 
 \subsection*{Real Example: Sanger DNA Sequence Assembly}
 \textbf{Scenario:} A biologist sequences a gene and gets 5 short overlapping reads: \texttt{CATG}, \texttt{ATGT}, \texttt{TGTA}, \texttt{GTAC}, and \texttt{TACA}. Goal: reconstruct the original DNA sequence.
-\textbf{Model:} Overlap graph vertices are the 5 reads. Minimum cycle cover groups overlapping fragments. The 3-approximation algorithm merges cycle representatives greedily to yield the reconstructed sequence: \texttt{CATGTACA}.
-\textbf{Why 3-approx matters:} Finding the absolute shortest common superstring is NP-hard. The 3-approximation ensures that the reconstructed sequence length is within a factor of 3 of the optimal assembly, preventing over-compaction or redundant sequence generation.
+\textbf{Model:} Overlap graph vertices are the 5 reads. The cycle-cover heuristic groups overlapping fragments, and the greedy merge produces the reconstructed sequence \texttt{CATGTACA}.
+\textbf{Why the heuristic matters:} Finding the absolute shortest common superstring is NP-hard. The example illustrates how overlap-based merging can avoid redundant sequence generation; the listing itself does not certify a factor-3 bound.
 
 \section{Tight Example: Greedy Overlap Heuristic}
-A tight example for the standard greedy algorithm consists of strings $s_1 = a^k b$, $s_2 = b a^k$, and $s_3 = a^k$. The greedy heuristic can make choices that result in a superstring of length close to 2 times optimal. The modified greedy cycle-cover method resolves these structural bottlenecks.
+A tight example for the standard greedy algorithm consists of strings $s_1 = a^k b$, $s_2 = b a^k$, and $s_3 = a^k$. The greedy heuristic can make choices that result in a superstring of length close to 2 times optimal. A complete modified-greedy cycle-cover algorithm is designed to address such structural bottlenecks; the listing in this chapter is only a heuristic illustration.
 
 \section{Exercises}
 \begin{exercise}
@@ -154,4 +158,3 @@ Prove that the distance function $d(u, v) = |v| - \text{ov}(u, v)$ satisfies the
 \begin{exercise}
 Explain why the minimum cycle cover can be solved in polynomial time using bipartite matching.
 \end{exercise}
-

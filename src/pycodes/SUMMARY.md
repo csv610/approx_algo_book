@@ -14,22 +14,22 @@ src/pycodes/
 ├── feedback_vertex_set.py         # Ch 6: Feedback Vertex Set (2-approx)
 ├── shortest_superstring.py        # Ch 7: Shortest Superstring (3-approx)
 ├── knapsack.py                    # Ch 8: Knapsack FPTAS
-├── bin_packing.py                 # Ch 9: Bin Packing (APTAS)
-├── makespan.py                    # Ch 10: Minimum Makespan Scheduling (PTAS)
-├── euclidean_tsp.py               # Ch 11: Euclidean TSP (PTAS Heuristic)
+├── bin_packing.py                 # Ch 9: Bin Packing (APTAS-style prototype)
+├── makespan.py                    # Ch 10: Minimum Makespan Scheduling (PTAS-style prototype)
+├── euclidean_tsp.py               # Ch 11: Euclidean TSP (quadtree heuristic)
 ├── lp_algorithms.py               # Ch 12-14: LP Rounding & Primal-Dual
 ├── knapsack_ch13.py               # Ch 13: Knapsack FPTAS (Duplicate)
 ├── weighted_vertex_cover_pd.py    # Ch 15: Weighted Vertex Cover via PD (2-approx)
 ├── randomized_rounding.py         # Ch 16: Randomized Rounding (Max-SAT)
 ├── chernoff_bounds.py             # Ch 17: Chernoff Bounds (Set Cover)
-├── sdp_maxcut.py                  # Ch 18: SDP (Max-Cut) (0.878-approx)
+├── sdp_maxcut.py                  # Ch 18: SDP-inspired Max-Cut prototype
 ├── multiway_rounding.py           # Ch 19: Multiway Cut via LP Rounding (1.5-approx)
 ├── steiner_forest.py              # Ch 21: Steiner Forest (2-approx)
-├── steiner_network.py             # Ch 22: Steiner Network (Jain's) (2-approx)
-├── primal_dual_fvs.py             # Ch 23: FVS via Primal-Dual (2-approx)
-├── facility_location.py           # Ch 24: Facility Location (3-approx)
-├── kmedian.py                     # Ch 25: k-Median (O(log k), 3+eps)
-├── sdp_sat.py                     # Ch 26: SDP (Max 2-SAT) (0.878-approx)
+├── steiner_network.py             # Ch 22: Steiner Network (iterative-rounding prototype)
+├── primal_dual_fvs.py             # Ch 23: FVS via Primal-Dual (educational)
+├── facility_location.py           # Ch 24: Facility Location (primal-dual prototype)
+├── kmedian.py                     # Ch 25: k-Median (local-search heuristic)
+├── sdp_sat.py                     # Ch 26: SDP-inspired Max 2-SAT prototype
 ├── shortest_vector.py             # Ch 27: Shortest Vector (Gauss, LLL)
 ├── counting_problems.py           # Ch 28: Counting (DNF, Reliability)
 ├── hardness_approx.py             # Ch 29: Hardness of Approximation (PCP)
@@ -76,7 +76,7 @@ src/pycodes/
 | Knapsack | DP with rounding | (1-e) | knapsack.py |
 | Bin Packing | APTAS | (1+e) | bin_packing.py |
 | Minimum Makespan | PTAS | (1+e) | makespan.py |
-| Euclidean TSP | Quadtree heuristic | PTAS | euclidean_tsp.py |
+| Euclidean TSP | Quadtree heuristic | No PTAS guarantee | euclidean_tsp.py |
 
 ### Vazirani - Part II: LP & SDP-Based Algorithms (Ch 12-30)
 | Algorithm | Technique | Approximation | File |
@@ -88,13 +88,13 @@ src/pycodes/
 | Max-SAT | Randomized rounding | (1-1/e) | randomized_rounding.py |
 | Set Cover | Chernoff randomized rounding | O(log n) | chernoff_bounds.py |
 | Max-Cut | SDP + Hyperplane rounding | 0.878 | sdp_maxcut.py |
-| Multiway Cut | LP Rounding (CKR) | 1.5 | multiway_rounding.py |
+| Multiway Cut | LP Rounding (CKR) | 1.5, given an LP solution | multiway_rounding.py |
 | Steiner Forest | Primal-Dual (AKR) | 2 | steiner_forest.py |
-| Steiner Network | Jain's Iterative rounding | 2 | steiner_network.py |
+| Steiner Network | Jain-style iterative rounding prototype | Theory: 2; code is educational | steiner_network.py |
 | Feedback Vertex Set | Primal-Dual | 2 | primal_dual_fvs.py |
-| Facility Location | Greedy / PD / Local Search | 3 | facility_location.py |
-| Max 2-SAT | SDP + Hyperplane rounding | 0.878 | sdp_sat.py |
-| k-Median | LP Rounding + Local Search | O(log k), 3+e | kmedian.py |
+| Facility Location | Greedy / PD / Local Search | Prototype; guarantee not established by this code | facility_location.py |
+| Max 2-SAT | SDP-inspired gradient + rounding | No SDP guarantee from this optimizer | sdp_sat.py |
+| k-Median | Local Search | Heuristic; no LP-rounding implementation here | kmedian.py |
 | Shortest Vector | Gauss, LLL | 2^{O(n)} | shortest_vector.py |
 | DNF Counting | Karp-Luby Monte Carlo | (1+/-e) | counting_problems.py |
 | Network Reliability | Monte Carlo | (1+/-e) | counting_problems.py |

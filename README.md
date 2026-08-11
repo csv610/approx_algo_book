@@ -4,9 +4,9 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This repository contains complete, runnable implementation companions for Vijay Vazirani's seminal textbook, **"Approximation Algorithms" (Springer, 2001)**. 
+This repository contains an educational, implementation-focused companion to Vijay Vazirani's **"Approximation Algorithms" (Springer, 2001)**.
 
-It provides dual codebases (Python & C++23) to serve both educational and software engineering purposes, mapping mathematical proofs directly to executable computer code. The C++23 implementations are package-ready and backed by **Google OR-Tools** for industrial-strength Linear Programming.
+It provides dual codebases (Python & C++23) for learning and experimentation. Some modules are proofs-backed implementations; others are deliberately simplified prototypes or heuristics. The C++23 LP modules use **Google OR-Tools** where available.
 
 ---
 
@@ -18,8 +18,8 @@ It provides dual codebases (Python & C++23) to serve both educational and softwa
 * **Production-Grade Solvers**:
   - The C++ library integrates **Google OR-Tools (GLOP)** for solving LP relaxations efficiently (replacing standard textbook simplex implementations).
   - Includes a custom spherical gradient-projection Semidefinite Programming (SDP) optimizer built from scratch.
-* **Zero Compilation Issues**: Highly portable, zero-warning builds with CMake.
-* **100% Chapter Parity**: 30 companion chapters containing exact algorithms, runnable Python listings, and standalone C++ example binaries.
+* **Portable examples**: CMake builds and runnable Python demonstrations are provided where the required dependencies are available.
+* **30 chapter notes**: The book follows Vazirani's chapter numbering, but the source modules are not a one-to-one set of formal textbook implementations.
 
 ---
 
@@ -104,24 +104,24 @@ The repository's book covers all 30 chapters of Vazirani's book; the algorithmic
 | **6** | Feedback Vertex Set | 2-approx (Local Ratio) | [feedback_vertex_set.cpp](src/cppcodes/feedback_vertex_set.cpp) | [feedback_vertex_set.py](src/pycodes/feedback_vertex_set.py) |
 | **7** | Shortest Superstring | 3-approx Cycle Cover | [shortest_superstring.cpp](src/cppcodes/shortest_superstring.cpp) | [shortest_superstring.py](src/pycodes/shortest_superstring.py) |
 | **8** | Knapsack | FPTAS (Value Rounding) | [knapsack.cpp](src/cppcodes/knapsack.cpp) | [knapsack.py](src/pycodes/knapsack.py) |
-| **9** | Bin Packing | Asymptotic PTAS (APTAS) | [bin_packing.cpp](src/cppcodes/bin_packing.cpp) | [bin_packing.py](src/pycodes/bin_packing.py) |
-| **10** | Minimum Makespan | PTAS (List Scheduling) | [makespan.cpp](src/cppcodes/makespan.cpp) | [makespan.py](src/pycodes/makespan.py) |
-| **11** | Euclidean TSP | PTAS (Quadtree dissection) | [euclidean_tsp.cpp](src/cppcodes/euclidean_tsp.cpp) | [euclidean_tsp.py](src/pycodes/euclidean_tsp.py) |
+| **9** | Bin Packing | APTAS-style educational implementation | [bin_packing.cpp](src/cppcodes/bin_packing.cpp) | [bin_packing.py](src/pycodes/bin_packing.py) |
+| **10** | Minimum Makespan | PTAS-style educational implementation | [makespan.cpp](src/cppcodes/makespan.cpp) | [makespan.py](src/pycodes/makespan.py) |
+| **11** | Euclidean TSP | Quadtree-inspired heuristic (no PTAS guarantee) | [euclidean_tsp.cpp](src/cppcodes/euclidean_tsp.cpp) | [euclidean_tsp.py](src/pycodes/euclidean_tsp.py) |
 | **12-14** | LP algorithms | $f$-approx Rounding & Dual Fitting | [lp_algorithms.cpp](src/cppcodes/lp_algorithms.cpp) | [lp_algorithms.py](src/pycodes/lp_algorithms.py) |
 | **13** | Knapsack FPTAS | FPTAS $(1-\epsilon)\cdot\text{OPT}$ | [knapsack_ch13.cpp](src/cppcodes/knapsack_ch13.cpp) | [knapsack_ch13.py](src/pycodes/knapsack_ch13.py) |
 | **15** | Weighted Vertex Cover | 2-approx (Primal-Dual Schema) | [weighted_vertex_cover_pd.cpp](src/cppcodes/weighted_vertex_cover_pd.cpp) | [weighted_vertex_cover_pd.py](src/pycodes/weighted_vertex_cover_pd.py) |
 | **16** | Randomized Rounding | $(1 - 1/e)$-approx Max-SAT | [randomized_rounding.cpp](src/cppcodes/randomized_rounding.cpp) | [randomized_rounding.py](src/pycodes/randomized_rounding.py) |
 | **17** | Chernoff Bounds | $O(\ln n)$ Set Cover rounding | [chernoff_bounds.cpp](src/cppcodes/chernoff_bounds.cpp) | [chernoff_bounds.py](src/pycodes/chernoff_bounds.py) |
-| **18** | SDP for Max-Cut | $\ge 0.878$-approx (Goemans-Williamson) | [sdp_maxcut.cpp](src/cppcodes/sdp_maxcut.cpp) | [sdp_maxcut.py](src/pycodes/sdp_maxcut.py) |
-| **19** | Multiway Cut LP Rounding | 1.3438-approx (CKR Rounding) | [multiway_rounding.cpp](src/cppcodes/multiway_rounding.cpp) | [multiway_rounding.py](src/pycodes/multiway_rounding.py) |
+| **18** | SDP for Max-Cut | GW rounding theory; gradient-based prototype | [sdp_maxcut.cpp](src/cppcodes/sdp_maxcut.cpp) | [sdp_maxcut.py](src/pycodes/sdp_maxcut.py) |
+| **19** | Multiway Cut LP Rounding | 1.5 CKR rounding (LP solution supplied) | [multiway_rounding.cpp](src/cppcodes/multiway_rounding.cpp) | [multiway_rounding.py](src/pycodes/multiway_rounding.py) |
 | **21** | Steiner Forest | 2-approx (AKR Primal-Dual) | [steiner_forest.cpp](src/cppcodes/steiner_forest.cpp) | [steiner_forest.py](src/pycodes/steiner_forest.py) |
 | **22** | Steiner Network | 2-approx (Jain's Iterative Rounding) | [steiner_network.cpp](src/cppcodes/steiner_network.cpp) | [steiner_network.py](src/pycodes/steiner_network.py) |
 | **23** | Feedback Vertex Set | 2-approx (Primal-Dual Schema) | [primal_dual_fvs.cpp](src/cppcodes/primal_dual_fvs.cpp) | [primal_dual_fvs.py](src/pycodes/primal_dual_fvs.py) |
-| **24** | Facility Location | 3-approx Primal-Dual & Greedy | [facility_location.cpp](src/cppcodes/facility_location.cpp) | [facility_location.py](src/pycodes/facility_location.py) |
-| **26** | SDP for Max 2-SAT | $\ge 0.878$-approx (Goemans-Williamson) | [sdp_sat.cpp](src/cppcodes/sdp_sat.cpp) | [sdp_sat.py](src/pycodes/sdp_sat.py) |
+| **24** | Facility Location | Primal-dual educational prototype | [facility_location.cpp](src/cppcodes/facility_location.cpp) | [facility_location.py](src/pycodes/facility_location.py) |
+| **26** | SDP for Max 2-SAT | SDP-inspired gradient prototype | [sdp_sat.cpp](src/cppcodes/sdp_sat.cpp) | [sdp_sat.py](src/pycodes/sdp_sat.py) |
 | **30** | Multicut in Trees | 2-approx LCA Depth | [tree_multicut.cpp](src/cppcodes/tree_multicut.cpp) | [tree_multicut.py](src/pycodes/tree_multicut.py) |
 
-*Note: The companion book covers all 30 chapters of Vazirani. The table above lists the algorithmic chapters with full dual (Python + C++) runnable implementations; the remaining chapters center on complexity and hardness proofs (PCP theorem, quantifier-free inapproximability, Unique Games Conjecture) and, wherever an algorithmic core exists, are accompanied by a runnable Python listing.*
+*Note: The companion book covers 30 numbered topics. Approximation guarantees apply only under the assumptions stated in the relevant chapter and only to implementations that actually include the required optimization or rounding subroutine. Prototype and heuristic modules are labeled as such.*
 
 ---
 

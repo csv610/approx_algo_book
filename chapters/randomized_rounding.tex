@@ -8,13 +8,13 @@
 \section{Intuition: LP Probabilistic Rounding}
 
 \begin{intuitionbox}
-\textbf{Peeling and Layering Intuition:} LP rounding algorithms are often deterministic (e.g. Set Cover rounding at threshold $1/f$). However, for problems like Max-SAT, deterministic thresholding can be suboptimal. Instead, we can interpret the fractional LP variables $y_i^*$ as \emph{probabilities}. By setting variable $x_i$ to True with probability $y_i^*$, we ensure that the expected value of the assignment is close to the LP optimal value. By combining this with a simple coin-flip assignment (which performs well on large clauses, while LP rounding performs well on small clauses), we obtain a $3/4$-approximation.
+\textbf{LP-Rounding Intuition:} LP rounding algorithms interpret fractional variables $y_i^*$ as \emph{probabilities}. By setting variable $x_i$ to True with probability $y_i^*$, we obtain an expected value related to the LP optimum. This chapter analyzes that basic experiment; a stronger $3/4$ result needs an additional assignment procedure and is outside the implemented listing.
 \end{intuitionbox}
 
 \section{Problem Definition}
 Given $n$ boolean variables $x_1, \dots, x_n$ and $m$ clauses $C_1, \dots, C_m$ with weights $w_j \ge 0$, the \emph{Maximum Satisfiability} (Max-SAT) problem is to find a truth assignment to the variables that maximizes the total weight of satisfied clauses.
 
-The decision version of SAT is NP-complete. Max-SAT is NP-hard. We seek a randomized $(1 - 1/e)$-approximation (approx. 0.632) via LP rounding, and a $3/4$-approximation (0.75) by choosing the best of LP rounding and random coin-flipping.
+The decision version of SAT is NP-complete. Max-SAT is NP-hard. The listing implements the basic LP randomized-rounding experiment, whose analysis gives a $(1 - 1/e)$ bound under the stated relaxation. The familiar $3/4$ guarantee requires an additional combined rounding/assignment argument that is not implemented here.
 
 \section{Algorithm and Python Implementation}
 We formulate the Max-SAT problem as an integer program, solve its LP relaxation using our Simplex solver, and perform randomized rounding.
@@ -130,7 +130,7 @@ Since $g(z) = 1 - (1 - z/k)^k$ is concave and $g(0) = 0, g(1) = 1 - (1 - 1/k)^k$
 \text{Pr}[C_j \text{ is satisfied}] \ge \left[1 - \left(1 - \frac{1}{k}\right)^k\right] z_j \ge \left(1 - \frac{1}{e}\right) z_j
 \]
 Summing over all clauses, the expected weight satisfied is $\ge (1 - 1/e) \cdot \text{OPT}_{LP} \approx 0.632 \cdot \text{OPT}$.
-For small clauses, this bound is much higher (e.g. $k=1$ gives $1 \cdot z_j$, $k=2$ gives $0.75 \cdot z_j$). For large clauses, the coin-flip baseline satisfies them with probability $1 - 2^{-k}$. Choosing the best of both algorithms yields a $3/4$-approximation (Goemans and Williamson~\cite{goemans-williamson94}).
+For small clauses, this bound is much higher (e.g. $k=1$ gives $1 \cdot z_j$, $k=2$ gives $0.75 \cdot z_j$). For large clauses, the coin-flip baseline satisfies them with probability $1 - 2^{-k}$. The displayed calculation establishes only the LP-rounding bound. A $3/4$ result cannot be claimed from this code: it requires explicitly implementing the second assignment procedure and proving how the two candidate assignments are combined.
 
 \section{Applications}
 \begin{itemize}
@@ -151,7 +151,7 @@ The gap is driven by \emph{large} clauses. For a clause of size $k$, the LP roun
 \[
 1 - \left(1 - \frac{1}{k}\right)^k \;\xrightarrow[k\to\infty]{}\; 1 - \frac1e \approx 0.632 .
 \]
-A family of $k$-clauses with $k$ large makes this factor the binding one, so the $1-1/e$ ratio is tight for pure LP rounding in the limit of large clauses. The coin-flip baseline, by contrast, satisfies a $k$-clause with probability $1 - 2^{-k} \to 1$, which is what lets the combination of the two (choosing the better) escape the $\approx 0.632$ ceiling and reach $3/4$.
+A family of $k$-clauses with $k$ large makes this factor the binding one, so the $1-1/e$ ratio is tight for pure LP rounding in the limit of large clauses. A separate coin-flip comparison can improve some clause-size regimes, but the stronger combined guarantee is not established or implemented in this chapter.
 
 \section{Exercises}
 \begin{exercise}
@@ -160,4 +160,3 @@ Prove that for any clause $C_j$ of size $k$, the probability that it is satisfie
 \begin{exercise}
 Show that if all clauses in a Max-SAT instance have size 1, the randomized rounding algorithm finds an exact optimal solution.
 \end{exercise}
-

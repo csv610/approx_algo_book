@@ -12,9 +12,9 @@
 
 \textbf{LP Relaxation:} The natural LP relaxation has facility variables $y_j \in [0,1]$ and assignment variables $x_{ij} \in [0,1]$, with constraints $x_{ij} \le y_j$ and $\sum_j x_{ij} = 1$. The integrality gap is $O(\log k)$.
 
-\textbf{LP Rounding with Shifting:} Round each $y_j^*$ to 1 if $y_j^* \ge \alpha$ for a threshold $\alpha$. By trying all shifts of $\alpha$ in steps of $1/k$, we obtain an $O(\log k)$ approximation.
+\textbf{LP Rounding with Shifting:} A genuine LP-rounding algorithm needs dependent rounding and reassignment analysis; simply thresholding $y_j^*$ can open the wrong number of facilities. This chapter presents the separate local-search heuristic below.
 
-\textbf{Local Search:} A simpler approach: start with any $k$ facilities, then try swapping one open facility with one closed facility. If improvement found, repeat. This gives a $(3 + \epsilon)$ approximation.
+\textbf{Local Search:} A simpler approach: start with any $k$ facilities, then try swapping one open facility with one closed facility. If improvement found, repeat. This chapter presents the 1-swap routine as a heuristic; a $(3+\epsilon)$ theorem requires a specified larger-swap neighborhood and stopping rule.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -29,13 +29,13 @@ Given $n$ clients and $m$ facilities with metric distances $d_{ij}$, choose $S \
 Repeatedly open the facility that reduces the total cost the most.
 
 \subsection{Local Search (Constant Factor)}
-Start with $k$ random facilities. Try all 1-swap moves (replace one open with one closed). Accept if cost decreases. Repeat until no improving swap exists. This gives a $(3 + \epsilon)$ approximation.
+Start with $k$ facilities. Try all 1-swap moves (replace one open with one closed). Accept if cost decreases. Repeat until no improving swap exists. The stronger $(3+\epsilon)$ guarantee requires a specified larger-swap neighborhood and an $\epsilon$-dependent stopping rule; this 1-swap prototype is presented as a heuristic.
 
 \subsection{LP Rounding with Shifting}
-Solve the LP relaxation. For each threshold $\alpha \in \{1/k, 2/k, \dots, 1\}$, open all facilities with $y_j^* \ge \alpha$. If this opens fewer than $k$ facilities, add random facilities. If more than $k$, keep the best $k$. This gives an $O(\log k)$ approximation.
+This is a topic for a complete implementation, not the routine supplied in this chapter. In particular, thresholding and truncating the openings as described informally above is not by itself a proof of an $O(\log k)$ approximation.
 
 \section{Analysis}
-For local search: each improving swap reduces cost by at least $\epsilon \cdot \text{OPT}$. The total number of swaps is polynomial. The 3-approximation follows from the metric property and a charging argument.
+For local search, a formal approximation theorem must specify the swap neighborhood, improvement threshold, initialization, and termination rule. The routine below uses unrestricted floating-point improvements and a fixed iteration cap, so the chapter does not claim a certified $(3+\epsilon)$ guarantee for its output.
 
 \section{Python Implementation}
 
@@ -71,9 +71,8 @@ def kmedian_local_search(distances, k, max_iter=1000):
 
 \section{Exercises}
 \begin{exercise}
-Show that the LP relaxation for $k$-Median has an integrality gap of $\Omega(\log k)$.
+State the standard LP relaxation for metric $k$-Median and consult the cited literature for known integrality-gap constructions. Explain why a gap lower bound does not itself specify a rounding algorithm.
 \end{exercise}
 \begin{exercise}
 Implement the LP rounding with shifting algorithm and compare it to local search.
 \end{exercise}
-

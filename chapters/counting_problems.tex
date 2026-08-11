@@ -23,7 +23,8 @@ Given a graph $G$ where each edge $e$ survives independently with probability $p
 
 \section{Algorithms}
 
-\subsection{Karp-Luby for DNF Counting~\cite{karp-luby83}}
+\subsection{Karp-Luby for DNF Counting}
+Karp and Luby's estimator is cited here for the randomized counting method~\cite{karp-luby83}.
 \begin{enumerate}
     \item For each clause $T_i$, compute $|T_i| = 2^{n - \text{vars}(T_i)}$ (number of assignments satisfying $T_i$).
     \item Repeat $O(n/\epsilon^2)$ times:
@@ -113,4 +114,3 @@ Prove that the Karp-Luby estimator is unbiased: $E[\bar{Y}] = \text{sat}(\Phi)$.
 \begin{exercise}
 Show that the variance of the Karp-Luby estimator is at most $O(n \cdot \text{sat}(\Phi)^2)$.
 \end{exercise}
-

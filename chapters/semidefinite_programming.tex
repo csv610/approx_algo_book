@@ -8,7 +8,7 @@
 \section{Intuition: High-Dimensional Embeddings and Hyperplanes}
 
 \begin{intuitionbox}
-\textbf{Peeling and Layering Intuition:} The Max-Cut problem is NP-hard and cannot be approximated within $16/17 \approx 0.941$ unless P=NP. However, we can obtain a $0.878$ approximation using Semidefinite Programming (SDP). We model the vertices as unit vectors on a sphere in $\mathbb{R}^n$. Instead of assigning each vertex to 0 or 1, we embed them such that connected vertices are pushed as far apart as possible (minimizing their dot products). To round these vectors, we choose a random hyperplane. Vertices on one side of the hyperplane form one partition, and the rest form the other.
+\textbf{Peeling and Layering Intuition:} The Goemans-Williamson algorithm obtains a $0.878$ approximation for Max-Cut by solving an SDP and applying random hyperplane rounding. This chapter explains that theory. The accompanying Python optimizer is a low-dimensional gradient-based prototype, not a general SDP solver; therefore the theorem does not automatically apply to its output.
 \end{intuitionbox}
 
 \section{Problem Definition}
@@ -96,7 +96,7 @@ Thus, the expected cut weight is at least $0.878 \cdot \text{OPT}_{SDP} \ge 0.87
 \subsection*{Real Example: VLSI Circuit Cross-Talk Minimization}
 \textbf{Scenario:} A chip designer (e.g. Intel) layouts $n = 5,000$ transistors on a chip. Certain pairs of wires have high electrical interference (cross-talk) if routed on the same layer. The designer wants to partition transistors into two separate routing layers to minimize same-layer cross-talk.
 \textbf{Model:} Max-Cut. Transistors are vertices, cross-talk interferences are edge weights. Layer division is the cut. The Goemans-Williamson algorithm partitions the circuit layers.
-\textbf{Why SDP matters:} Deterministic algorithms easily get stuck in local minima on highly interconnected networks. The Goemans-Williamson SDP algorithm embeds the netlist geometrically, placing highly interfering nodes on opposite sides of a sphere, and partitions them globally with a guaranteed $87.8\%$ efficiency.
+\textbf{Why SDP matters:} The Goemans-Williamson method combines a globally optimized relaxation with hyperplane rounding. The guarantee belongs to that solved relaxation, not to an arbitrary local optimizer.
 
 \section{Example: The 5-Cycle Graph}
 Consider the 5-cycle graph $C_5$ with unit edge weights. The optimal Max-Cut value is 4 (achieved by partitioning into sets of size 2 and 3).
@@ -118,4 +118,3 @@ Prove that the probability that two unit vectors $v_i, v_j$ are separated by a r
 \begin{exercise}
 Show that for a triangle graph $K_3$ with unit weights, the optimal Max-Cut is 2, while the SDP relaxation value is 2.25. What is the ratio?
 \end{exercise}
-

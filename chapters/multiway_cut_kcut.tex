@@ -37,9 +37,9 @@ This algorithm achieves a $2 - \frac{2}{k}$ approximation for Multiway Cut.
 Find minimum-weight edge set whose removal partitions $G$ into at least $k$ components.
 \end{definition}
 
-The Gomory-Hu tree represents all pairwise minimum cuts in a tree with $n-1$ edges. Removing the $k-1$ lightest edges gives a $k$-cut.
+The Gomory-Hu tree represents all pairwise minimum cuts in a tree with $n-1$ edges. It is useful intuition for minimum $k$-cut, but simply removing the $k-1$ lightest tree edges is only a high-level sketch: the union of the corresponding cuts and its cost require a separate proof.
 
-\begin{algorithmdef}[Minimum $k$-Cut — Factor $2-2/k$]
+\begin{algorithmdef}[Minimum $k$-Cut — Educational Sketch]
 \begin{enumerate}
     \item Compute Gomory-Hu tree $T$ of $G$
     \item Remove $k-1$ lightest edges from $T$
@@ -47,9 +47,9 @@ The Gomory-Hu tree represents all pairwise minimum cuts in a tree with $n-1$ edg
 \end{enumerate}
 \end{algorithmdef}
 
-\begin{theorem}
-This achieves a $2 - \frac{2}{k}$ approximation for Minimum $k$-Cut.
-\end{theorem}
+\begin{remark}
+The $2 - \frac{2}{k}$ minimum $k$-cut guarantee belongs to a complete min-cut-based algorithm and analysis. The short code listing in this chapter is only an educational sketch; removing light tree edges and taking the union of corresponding cuts does not, by itself, prove feasibility or an approximation ratio.
+\end{remark}
 
 \subsection{Other Approaches}
 
@@ -61,7 +61,7 @@ This achieves a $2 - \frac{2}{k}$ approximation for Minimum $k$-Cut.
 Algorithm & Approximation & Technique \\
 \midrule
 Isolating cuts (this chapter) & $2-2/k$ & Min-cut subroutine \\
-Gomory-Hu tree (this chapter) & $2-2/k$ & Min-cut + tree \\
+Gomory-Hu tree (this chapter) & Sketch; no guarantee & Min-cut + tree \\
 LP rounding (Ch. 19) & $1.5$ & LP relaxation \\
 Region growing & $2$ & Continuous relaxation \\
 \bottomrule
@@ -213,7 +213,7 @@ def gomory_hu_tree(graph):
                 if u < v:
                     mf.add_edge(idx[u], idx[v], c)
                     mf.add_edge(idx[v], idx[u], c)
-        mf.max_flow(s, t)
+        mf.max_flow(idx[vertices[s]], idx[vertices[t]])
         visited = mf.reachable(s)
         u, v = vertices[s], vertices[t]
         w = sum(graph[vertices[x]][vertices[y]]
@@ -274,9 +274,8 @@ The correct derivation of the bound is direct. In an optimal multiway cut, each 
 
 \section{Exercises}
 \begin{exercise}
-Show Algorithm 4.3 can find a $k$-cut within $2-2/k$ using multiway cut as subroutine.
+Explain why the displayed Gomory--Hu construction is only a sketch, and identify the missing feasibility and cost arguments needed for a $k$-cut guarantee.
 \end{exercise}
 \begin{exercise}
 Prove the greedy multiway cut algorithm (iteratively remove lightest $s_i$-$s_j$ cut) also achieves $2-2/k$.
 \end{exercise}
-

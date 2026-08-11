@@ -63,7 +63,11 @@ def is_acyclic(vertices, edges, removed):
 
 
 def primal_dual_fvs(vertices, edges, weights):
-    """Bafna-Berman-Fujito primal-dual 2-approximation for undirected FVS."""
+    """Educational cycle-growth heuristic for undirected FVS.
+
+    This is not a verified implementation of the Bafna--Berman--Fujito
+    approximation algorithm.
+    """
     w = dict(weights)
     S = []
     active_vertices = set(vertices)
@@ -126,15 +130,15 @@ The dual LP is:
 \[
 \max \sum_{C} y_C \quad \text{s.t.} \quad \sum_{C: v \in C} y_C \le w_v \; (\forall v \in V), \quad y_C \ge 0
 \]
-For any vertex $v$ in the final pruned feedback set $F$, its dual constraint is tight: $\sum_{C: v \in C} y_C (d_C(v) - 1) = w_v$, where $d_C(v) - 1$ is the dual growth rate. The total cost of the FVS is:
+The displayed LP dual has unweighted cycle-incidence constraints. The code instead grows a chosen cycle using the heuristic rate $d(v)-1$ and does not record dual variables. Consequently, the following calculation is not a valid certificate for the implementation:
 \[
 \sum_{v \in F} w_v = \sum_{v \in F} \sum_{C: v \in C} y_C (d_C(v) - 1) = \sum_{C} y_C \sum_{v \in F \cap C} (d_C(v) - 1)
 \]
-A clean combinatorial charging argument shows that for any cycle $C$ chosen by the algorithm, after reverse-delete pruning, the remaining feedback set vertices in $C$ satisfy:
+For a complete primal-dual FVS proof, one must define the actual dual growth process and prove the corresponding charging lemma. It is not enough to assert that, for any cycle $C$ chosen by the heuristic, the remaining feedback set vertices satisfy:
 \[
 \sum_{v \in F \cap C} (d_C(v) - 1) \le 2
 \]
-This holds because $F$ is a minimal feedback vertex set, and the average degree of vertices in any minimal feedback set on a cycle is at most 2. Thus, the total cost is:
+Minimality alone does not establish this inequality for the displayed rate-weighted expression. The code should therefore be treated as an experiment, not as a certified 2-approximation. A complete proof would then derive:
 \[
 \sum_{v \in F} w_v \le 2 \sum_{C} y_C \le 2 \cdot \text{OPT}_{LP} \le 2 \cdot \text{OPT}
 \]
@@ -166,6 +170,5 @@ The final feedback set is $\{2\}$ with cost 3.0, matching the optimal cost.
 Prove that the Feedback Vertex Set problem is equivalent to the Hitting Set problem on the family of all cycles in the graph.
 \end{exercise}
 \begin{exercise}
-Prove that the FVS LP relaxation has an integrality gap of exactly 2 on a simple cycle graph of length $n$ with unit vertex weights.
+For a simple cycle with unit vertex weights, compute the LP and integral optima and explain why this instance has gap 1. Then look for a family of graphs that gives a larger gap for the cycle-hitting LP.
 \end{exercise}
-
