@@ -15,9 +15,9 @@ It provides dual codebases (Python & C++23) for learning and experimentation. So
 * **Dual Implementations**:
   * **Python Codebase**: Highly readable, serving as interactive "executable pseudocode".
   * **C++23 Static Library (`aal`)**: A type-safe, modular implementation under `namespace aal` utilizing modern standard features (`std::print`, ranges, structured bindings).
-* **Production-Grade Solvers**:
-  - The C++ library integrates **Google OR-Tools (GLOP)** for solving LP relaxations efficiently (replacing standard textbook simplex implementations).
-  - Includes a custom spherical gradient-projection Semidefinite Programming (SDP) optimizer built from scratch.
+* **Optimization components**:
+  - The C++ library uses **Google OR-Tools (GLOP)** for LP relaxations.
+  - Includes an educational spherical gradient-projection Semidefinite Programming (SDP) optimizer.
 * **Portable examples**: CMake builds and runnable Python demonstrations are provided where the required dependencies are available.
 * **30 chapter notes**: The book follows Vazirani's chapter numbering, but the source modules are not a one-to-one set of formal textbook implementations.
 
@@ -31,15 +31,15 @@ ApproxAlgo/
 ├── chapters/*.tex                   # 30 chapter files, one per Vazirani chapter
 ├── backmatter/                      # Appendices (e.g. how-to-run)
 ├── src/
-│   ├── pycodes/                     # Python Codebase (49 modules)
-│   │   ├── main.py                  # Test suite runner: runs every chapter demo
+│   ├── pycodes/                     # Python codebase (49 modules)
+│   │   ├── main.py                  # Demo runner
 │   │   ├── book.py                  # Chapter-to-module registry
 │   │   └── *.py                     # One module per chapter + helper libraries
-│   └── cppcodes/                     # C++23 Codebase (31 modules)
+│   └── cppcodes/                    # C++23 codebase (31 source files)
 │       ├── CMakeLists.txt            # Build configuration
 │       ├── approx_algorithms.hpp     # Unified public API header interface
 │       ├── simplex.hpp               # Google OR-Tools GLOP solver wrapper
-│       ├── main.cpp                  # Main test suite runner for C++
+│       ├── main.cpp                  # C++ demo runner
 │       ├── USAGE.md                  # Integration guide & code reference
 │       ├── examples/                 # 24 Standalone, compile-ready example files
 │       │   ├── CMakeLists.txt
@@ -47,7 +47,9 @@ ApproxAlgo/
 │       │   └── ... ex_30_tree_multicut.cpp
 │       └── tests/                    # Unit tests (GoogleTest)
 ├── README.md                         # Main repository overview
-└── .gitignore                        # Residual compile & environment exclusions
+├── references.bib                   # Bibliography source
+├── refbooks/                        # Reference material
+└── .gitignore                       # Build and environment exclusions
 ```
 
 ---
@@ -55,7 +57,7 @@ ApproxAlgo/
 ## Quick Start & Build Guide
 
 ### Running Python Demos
-Run all Python chapter demos synchronously:
+Run the Python demos included in the chapter runner:
 ```bash
 cd src/pycodes
 python3 main.py
@@ -64,7 +66,7 @@ python3 main.py
 ### Building the C++ Library & Examples
 
 #### Prerequisite: Google OR-Tools
-Ensure Google OR-Tools is installed on your system:
+Google OR-Tools is required to configure and build the C++ project:
 * **macOS (Homebrew)**: `brew install or-tools`
 * **Ubuntu/Debian**: `sudo apt-get install libortools-dev`
 
@@ -119,6 +121,7 @@ The repository's book covers all 30 chapters of Vazirani's book; the algorithmic
 | **23** | Feedback Vertex Set | 2-approx (Primal-Dual Schema) | [primal_dual_fvs.cpp](src/cppcodes/primal_dual_fvs.cpp) | [primal_dual_fvs.py](src/pycodes/primal_dual_fvs.py) |
 | **24** | Facility Location | Primal-dual educational prototype | [facility_location.cpp](src/cppcodes/facility_location.cpp) | [facility_location.py](src/pycodes/facility_location.py) |
 | **26** | SDP for Max 2-SAT | SDP-inspired gradient prototype | [sdp_sat.cpp](src/cppcodes/sdp_sat.cpp) | [sdp_sat.py](src/pycodes/sdp_sat.py) |
+| **28** | Counting Problems | Exact and randomized counting methods | [counting_problems.cpp](src/cppcodes/counting_problems.cpp) | [counting_problems.py](src/pycodes/counting_problems.py) |
 | **30** | Multicut in Trees | 2-approx LCA Depth | [tree_multicut.cpp](src/cppcodes/tree_multicut.cpp) | [tree_multicut.py](src/pycodes/tree_multicut.py) |
 
 *Note: The companion book covers 30 numbered topics. Approximation guarantees apply only under the assumptions stated in the relevant chapter and only to implementations that actually include the required optimization or rounding subroutine. Prototype and heuristic modules are labeled as such.*
